@@ -1,0 +1,265 @@
+/* =============================================================
+   EC.WO — accueil.css
+   Styles propres à la page d'accueil : l'espace (Terre + objets),
+   la cabine et son hublot, la phrase d'ouverture, l'effet de
+   traversée au défilement, le contenu de l'accueil.
+   À charger APRÈS base.css (il utilise ses variables).
+   ============================================================= */
+
+/* =========================================================
+   2. L'ESPACE (fixe, derrière toute la page)
+   ========================================================= */
+.scene {
+  position: fixed; inset: 0;
+  z-index: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.scene canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+
+/* Voile sombre à gauche pour lire le texte (apparaît une fois le hublot traversé) */
+.shade {
+  position: fixed; inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(3, 5, 8, .85) 0%, rgba(3, 5, 8, .6) 35%, transparent 62%);
+}
+
+
+/* =========================================================
+   3. L'INTRO : la cabine et son hublot
+      .intro est haute de 250vh : pendant les 150vh de
+      défilement, .stage reste collée à l'écran (sticky)
+      et on avance à travers le hublot.
+   ========================================================= */
+.intro { position: relative; height: 250vh; z-index: 2; }
+.stage {
+  position: sticky; top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Dimensions de l'image (cabine.webp : 1763 × 2576 px).
+   --ch = hauteur affichée : le hublot prend ~86 % de la hauteur
+   de l'écran sur ordinateur, et toute la largeur sur mobile. */
+.zoomer {
+  --ch: min(148vh, 167vw);
+  --cw: calc(var(--ch) * 1763 / 2576);
+  position: absolute; inset: 0;
+  transform-origin: 50% 50%;   /* = centre du hublot */
+  will-change: transform, opacity;
+}
+/* L'image est placée pour que le centre du hublot tombe au centre
+   de l'écran (centre du hublot dans l'image : 51,5 % / 46,84 %). */
+.cabin {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: var(--cw);
+  height: var(--ch);
+  transform: translate(-51.5%, -46.84%);
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  /* les bords de l'image se fondent dans le noir */
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 6%, #000 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(180deg, transparent 0, #000 6%, #000 92%, transparent 100%);
+  mask-composite: intersect;
+}
+/* Fond sombre autour de l'image, percé à l'endroit du hublot :
+   sur les écrans larges, l'espace ne déborde pas sur les côtés */
+.surround {
+  position: absolute;
+  inset: -150%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse calc(var(--cw) * 0.4152) calc(var(--ch) * 0.29) at 50% 50%,
+    transparent 97%, #04070a 99.5%);
+}
+/* Le verre épais du hublot : léger reflet + assombrissement sur les bords */
+.glass {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: calc(var(--cw) * 0.8305);
+  height: calc(var(--ch) * 0.58);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    linear-gradient(160deg, rgba(170, 235, 255, .10) 0%, transparent 30%),
+    radial-gradient(ellipse at 50% 50%, transparent 72%, rgba(0, 18, 28, .45) 100%);
+}
+.glass::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background-image: var(--grime);
+  background-size: 520px 520px;
+  mix-blend-mode: screen;
+  opacity: .05;
+}
+
+/* Phrase d'ouverture : lettres fines, apparition en deux temps */
+.manifesto {
+  position: absolute;
+  left: 0; right: 0; top: 9vh;
+  z-index: 3;
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: .22em;
+  color: #eaf6ff;
+  text-shadow: 0 0 18px rgba(120, 210, 255, .45), 0 2px 12px rgba(0, 0, 0, .9);
+  pointer-events: none;
+  padding: 0 16px;
+}
+.manifesto span {
+  display: block;
+  opacity: 0;
+  animation: rise 1.8s ease-out forwards;
+}
+.manifesto .l1 { font-size: clamp(15px, 1.7vw, 24px); animation-delay: .6s; }
+.manifesto .l2 { font-size: clamp(13px, 1.25vw, 17px); color: var(--cyan); margin-top: 10px; letter-spacing: .3em; animation-delay: 2.2s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+/* Accès direct (en haut) */
+.quick {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2.4vh 3vw;
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.quick-brand {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: .24em;
+  color: var(--text);
+}
+.quick-brand span { color: var(--cyan); }
+.quick-links { display: flex; gap: 22px; }
+.quick-links a {
+  color: var(--text-dim);
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.quick-links a:hover,
+.quick-links a:focus-visible { color: var(--cyan); border-color: var(--cyan); outline: none; }
+.quick-links a.amber:hover,
+.quick-links a.amber:focus-visible { color: var(--amber); border-color: var(--amber); }
+
+.hint {
+  position: absolute;
+  left: 0; right: 0; bottom: 2.5vh;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  z-index: 3;
+}
+.hint::after {
+  content: "";
+  display: block;
+  width: 1px; height: 28px;
+  margin: 10px auto 0;
+  background: linear-gradient(var(--cyan), transparent);
+  animation: drop 1.8s ease-in-out infinite;
+}
+@keyframes drop {
+  0%   { transform: scaleY(0); transform-origin: top; }
+  50%  { transform: scaleY(1); transform-origin: top; }
+  51%  { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+
+/* =========================================================
+   4. LE CONTENU DE L'ACCUEIL (après la traversée du hublot)
+   ========================================================= */
+.page {
+  position: relative;
+  z-index: 3;
+  margin-top: -100vh;   /* le contenu arrive pendant la fin du zoom */
+}
+
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 0;
+}
+.hero-inner { max-width: 600px; }
+
+
+/* Comment ça marche + pied de page */
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 30px;
+  background: linear-gradient(180deg, rgba(24, 32, 40, .9), rgba(17, 23, 29, .9));
+  border: 1px solid var(--steel-500);
+  border-radius: 3px;
+  backdrop-filter: blur(4px);
+}
+.step {
+  padding: 14px 18px;
+  border-right: 1px solid var(--steel-500);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.step:last-child { border-right: none; }
+.step b {
+  display: block;
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: .12em;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.step b span { color: var(--cyan); margin-right: 6px; }
+
+
+/* =========================================================
+   5. RESPONSIVE (accueil)
+   ========================================================= */
+@media (max-width: 960px) {
+  .steps { grid-template-columns: 1fr 1fr; }
+  .step:nth-child(2) { border-right: none; }
+  .step:nth-child(-n+2) { border-bottom: 1px solid var(--steel-500); }
+  .shade { background: linear-gradient(180deg, rgba(3, 5, 8, .3) 0%, rgba(3, 5, 8, .75) 50%, rgba(3, 5, 8, .85) 100%); }
+}
+@media (max-width: 640px) {
+  .hero { justify-content: flex-end; }
+  .manifesto { top: 11vh; letter-spacing: .14em; }
+  .manifesto .l2 { letter-spacing: .2em; }
+  .quick { padding: 16px 14px; }
+  .quick-brand { font-size: 17px; }
+  .quick-links { gap: 14px; font-size: 10px; letter-spacing: .14em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .manifesto span { opacity: 1; }   /* sans animation, la phrase doit quand même s'afficher */
+}
